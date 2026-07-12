@@ -100,5 +100,29 @@ function bipSesiCal(frekans = 440, sure = 0.1) {
     }, sure * 1000);
 }
     </script>
+    <footer style="text-align: center; margin-top: 50px; font-size: 14px; color: #666; font-family: sans-serif;">
+    <hr style="border: 0; border-top: 1px solid #eee; width: 80%; margin: 20px auto;">
+    <p>
+        <a href="#" id="gizlilik-link" style="color: #666; text-decoration: none; margin: 0 10px; font-weight: bold;">Gizlilik Politikası & İletişim</a>
+    </p>
+    <div id="gizlilik-kutusu" style="display: none; width: 80%; margin: 20px auto; text-align: left; background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #ddd; line-height: 1.5;">
+        <h4 style="margin-top: 0;">Gizlilik Politikası (Privacy Policy)</h4>
+        <p>Bu web sitesi, kullanıcıların hiçbir kişisel verisini toplamaz, saklamaz veya üçüncü taraflarla paylaşmaz. Oyun tamamen kullanıcının tarayıcısı üzerinde yerel olarak çalışır.</p>
+        <h4 style="margin-bottom: 5px;">İletişim</h4>
+        <p style="margin-top: 0;">E-posta: labskubra@gmail.com</p>
+    </div>
+</footer>
+
+<script>
+    document.getElementById('gizlilik-link').addEventListener('click', function(e) {
+        e.preventDefault();
+        var kutu = document.getElementById('gizlilik-kutusu');
+        if (kutu.style.display === 'none') {
+            kutu.style.display = 'block';
+        } else {
+            kutu.style.display = 'none';
+        }
+    });
+</script>
 </body>
 </html>
