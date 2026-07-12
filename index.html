@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mental Aritmetik (Anzan) Uygulaması</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+        }
+        #sayi-ekrani {
+            font-size: 120px;
+            font-weight: bold;
+            color: #333;
+            height: 150px;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 20px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="sayi-ekrani">HAZIR</div>
+    <button onclick="oyunuBaslat()">Başlat</button>
+
+    <script>
+        const sayiEkrani = document.getElementById('sayi-ekrani');
+        
+        // Ayarlar
+        const toplamSayiAdedi = 5; // Kaç tane sayı gösterilecek?
+        const hiz = 800; // Sayıların ekranda kalma süresi (milisaniye cinsinden, 800ms = 0.8 saniye)
+        
+        function oyunuBaslat() {
+            let sayac = 0;
+            let toplamSonuc = 0;
+            sayiEkrani.style.color = "#333";
+
+            // Belirli aralıklarla çalışacak döngü
+            const aralik = setInterval(() => {
+                if (sayac < toplamSayiAdedi) {
+                    // 1 ile 9 arasında rastgele bir sayı üret
+                    let rastgeleSayi = Math.floor(Math.random() * 9) + 1; 
+                    toplamSonuc += rastgeleSayi;
+                    sayiEkrani.innerText = rastgeleSayi;
+                    sayac++;
+                } else {
+                    // Sayılar bittiğinde döngüyü durdur
+                    clearInterval(aralik);
+                    sayiEkrani.innerText = "Süre Bitti!";
+                    
+                    // 2 saniye sonra cevabı göster
+                    setTimeout(() => {
+                        sayiEkrani.style.color = "#28a745"; // Cevabı yeşil yap
+                        sayiEkrani.innerText = "Cevap: " + toplamSonuc;
+                    }, 2000);
+                }
+            }, hiz);
+        }
+    </script>
+</body>
+</html>
