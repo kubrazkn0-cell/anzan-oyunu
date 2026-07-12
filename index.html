@@ -13,6 +13,12 @@
             font-family: Arial, sans-serif;
             background-color: #f0f2f5;
         }
+        #skor-paneli {
+            font-size: 24px;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 20px;
+        }
         #sayi-ekrani {
             font-size: 120px;
             font-weight: bold;
@@ -27,102 +33,129 @@
             color: white;
             border: none;
             border-radius: 5px;
+            margin-top: 10px;
         }
     </style>
 </head>
 <body>
+
+    <div id="skor-paneli">Skor: <span id="aktif-skor">0</span> | En Yüksek Skor: <span id="rekor-skor">0</span></div>
 
     <div id="sayi-ekrani">HAZIR</div>
     <button onclick="oyunuBaslat()">Başlat</button>
 
     <script>
         const sayiEkrani = document.getElementById('sayi-ekrani');
+        const aktifSkorEkrani = document.getElementById('aktif-skor');
+        const rekorSkorEkrani = document.getElementById('rekor-skor');
         
         // Ayarlar
-        const toplamSayiAdedi = 5; // Kaç tane sayı gösterilecek?
-        const hiz = 800; // Sayıların ekranda kalma süresi (milisaniye cinsinden, 800ms = 0.8 saniye)
+        const toplamSayiAdedi = 5; 
+        const hiz = 800; 
         
+        // Skor Değişkenleri ve Tarayıcı Hafızasından Rekoru Çekme
+        let mevcutSkor = 0;
+        let enYuksekSkor = localStorage.getItem('anzanRekor') ? parseInt(localStorage.getItem('anzanRekor')) : 0;
+        rekorSkorEkrani.innerText = enYuksekSkor;
+        
+        let audioCtx = null;
+
         function oyunuBaslat() {
+            // GECİKMEYİ ÖNLEYEN DOKUNUŞ: Ses motorunu butona basıldığı an erkenden uyandırıyoruz
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
             let sayac = 0;
             let toplamSonuc = 0;
             sayiEkrani.style.color = "#333";
 
-            // Belirli aralıklarla çalışacak döngü
             const aralik = setInterval(() => {
                 if (sayac < toplamSayiAdedi) {
-                    // 1 ile 9 arasında rastgele bir sayı üret
                     let rastgeleSayi = Math.floor(Math.random() * 9) + 1; 
                     toplamSonuc += rastgeleSayi;
                     sayiEkrani.innerText = rastgeleSayi;
                     bipSesiCal(600, 0.1);
                     sayac++;
                 } else {
-                    // Sayılar bittiğinde döngüyü durdur
                     clearInterval(aralik);
                     sayiEkrani.innerText = "Süre Bitti!";
                     bipSesiCal(200, 0.8);
                     
-                    // 2 saniye sonra cevabı göster
+                    // Cevap gösterme ve skoru artırma aşaması
                     setTimeout(() => {
-                        sayiEkrani.style.color = "#28a745"; // Cevabı yeşil yap
+                        sayiEkrani.style.color = "#28a745"; 
                         sayiEkrani.innerText = "Cevap: " + toplamSonuc;
                         bipSesiCal(600, 0.1);
+
+                        // Oyuncu oynadığı için skoru 1 artırıyoruz
+                        mevcutSkor++;
+                        aktifSkorEkrani.innerText = mevcutSkor;
+
+                        // Eğer mevcut skor rekoru geçtiyse rekoru güncelle ve hafızaya kaydet
+                        if (mevcutSkor > enYuksekSkor) {
+                            enYuksekSkor = mevcutSkor;
+                            rekorSkorEkrani.innerText = enYuksekSkor;
+                            localStorage.setItem('anzanRekor', enYuksekSkor);
+                        }
                     }, 2000);
                 }
             }, hiz);
         }
-        let audioCtx = null;
 
-function bipSesiCal(frekans = 440, sure = 0.1) {
-    // Telefonlar için ses motorunu ilk tıklamada aktif etme
-    if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    
-    if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-    }
+        function bipSesiCal(frekans = 440, sure = 0.1) {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
 
-    let oscillator = audioCtx.createOscillator();
-    let gainNode = audioCtx.createGain();
+            let oscillator = audioCtx.createOscillator();
+            let gainNode = audioCtx.createGain();
 
-    oscillator.connect(gainNode);
-    gainNode.connect(audioCtx.destination);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
 
-    oscillator.type = 'sine'; 
-    oscillator.frequency.value = frekans; 
-    gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            oscillator.type = 'sine'; 
+            oscillator.frequency.value = frekans; 
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
 
-    oscillator.start();
-    
-    setTimeout(() => {
-        oscillator.stop();
-    }, sure * 1000);
-}
-    </script>
-    <footer style="text-align: center; margin-top: 50px; font-size: 14px; color: #666; font-family: sans-serif;">
-    <hr style="border: 0; border-top: 1px solid #eee; width: 80%; margin: 20px auto;">
-    <p>
-        <a href="#" id="gizlilik-link" style="color: #666; text-decoration: none; margin: 0 10px; font-weight: bold;">Gizlilik Politikası & İletişim</a>
-    </p>
-    <div id="gizlilik-kutusu" style="display: none; width: 80%; margin: 20px auto; text-align: left; background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #ddd; line-height: 1.5;">
-        <h4 style="margin-top: 0;">Gizlilik Politikası (Privacy Policy)</h4>
-        <p>Bu web sitesi, kullanıcıların hiçbir kişisel verisini toplamaz, saklamaz veya üçüncü taraflarla paylaşmaz. Oyun tamamen kullanıcının tarayıcısı üzerinde yerel olarak çalışır.</p>
-        <h4 style="margin-bottom: 5px;">İletişim</h4>
-        <p style="margin-top: 0;">E-posta: labskubra@gmail.com</p>
-    </div>
-</footer>
-
-<script>
-    document.getElementById('gizlilik-link').addEventListener('click', function(e) {
-        e.preventDefault();
-        var kutu = document.getElementById('gizlilik-kutusu');
-        if (kutu.style.display === 'none') {
-            kutu.style.display = 'block';
-        } else {
-            kutu.style.display = 'none';
+            oscillator.start();
+            
+            setTimeout(() => {
+                oscillator.stop();
+            }, sure * 1000);
         }
-    });
-</script>
+    </script>
+
+    <footer style="text-align: center; margin-top: 50px; font-size: 14px; color: #666; font-family: sans-serif;">
+        <hr style="border: 0; border-top: 1px solid #eee; width: 80%; margin: 20px auto;">
+        <p>
+            <a href="#" id="gizlilik-link" style="color: #666; text-decoration: none; margin: 0 10px; font-weight: bold;">Gizlilik Politikası & İletişim</a>
+        </p>
+        <div id="gizlilik-kutusu" style="display: none; width: 80%; margin: 20px auto; text-align: left; background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #ddd; line-height: 1.5;">
+            <h4 style="margin-top: 0;">Gizlilik Politikası (Privacy Policy)</h4>
+            <p>Bu web sitesi, kullanıcıların hiçbir kişisel verisini toplamaz, saklamaz veya üçüncü taraflarla paylaşmaz. Oyun tamamen kullanıcının tarayıcısı üzerinde yerel olarak çalışır.</p>
+            <h4 style="margin-bottom: 5px;">İletişim</h4>
+            <p style="margin-top: 0;">E-posta: labskubra@gmail.com</p>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('gizlilik-link').addEventListener('click', function(e) {
+            e.preventDefault();
+            var kutu = document.getElementById('gizlilik-kutusu');
+            if (kutu.style.display === 'none') {
+                kutu.style.display = 'block';
+            } else {
+                kutu.style.display = 'none';
+            }
+        });
+    </script>
 </body>
 </html>
