@@ -71,8 +71,18 @@
                 }
             }, hiz);
         }
-        function bipSesiCal(frekans = 440, sure = 0.1) {
-    let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let audioCtx = null;
+
+function bipSesiCal(frekans = 440, sure = 0.1) {
+    // Telefonlar için ses motorunu ilk tıklamada aktif etme
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+
     let oscillator = audioCtx.createOscillator();
     let gainNode = audioCtx.createGain();
 
@@ -84,11 +94,9 @@
     gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
 
     oscillator.start();
-    audioCtx.resume();
     
     setTimeout(() => {
         oscillator.stop();
-        audioCtx.close();
     }, sure * 1000);
 }
     </script>
